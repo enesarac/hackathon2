@@ -84,11 +84,11 @@ export function EnterpriseForm({ onSubmit, isLoading }: EnterpriseFormProps) {
 
   const concurrencyPresets = [
     { value: '1', label: '1' },
-    { value: '2', label: '2' },
-    { value: '5', label: '5' },
     { value: '10', label: '10' },
-    { value: '20', label: '20' },
-    { value: '50', label: '50' },
+    { value: '100', label: '100' },
+    { value: '1000', label: '1K' },
+    { value: '10000', label: '10K' },
+    { value: '100000', label: '100K' },
   ];
 
   const effectiveTokens = getEffectiveTokens();
@@ -281,7 +281,7 @@ export function EnterpriseForm({ onSubmit, isLoading }: EnterpriseFormProps) {
           value={concurrency}
           onChange={(e) => setConcurrency(e.target.value)}
           min="1"
-          max="100"
+          max="100000"
           className="input-field"
           placeholder="Eşzamanlı istek sayısını girin..."
           disabled={isLoading}

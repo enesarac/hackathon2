@@ -1,4 +1,4 @@
-"""FastAPI main application for AI Router."""
+"""FastAPI main application for OptiMind - AI Router."""
 import asyncio
 import os
 from typing import List
@@ -26,11 +26,20 @@ from schemas import (
     ExecuteResponse,
     ModelsResponse,
     ModelInfo,
-    PredictLatencyRequest,
     PredictLatencyResponse,
     CountTokensRequest,
     CountTokensResponse,
+    GPUModel,
 )
+from pydantic import BaseModel, Field
+
+# Override PredictLatencyRequest with higher concurrency limit
+class PredictLatencyRequest(BaseModel):
+    """Request body for /predict-latency endpoint. Supports up to 100K concurrent requests."""
+    prompt_tokens: int = Field(..., gt=0, le=100000, description="Number of input prompt tokens")
+    gpu_model: GPUModel = Field(..., description="GPU model to use for prediction")
+    output_tokens: int = Field(default=512, description="Number of output tokens (default: 512)")
+    concurrency: int = Field(default=1, ge=1, le=100000, description="Number of concurrent requests")
 
 # GPU Latency Model yükle
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -265,7 +274,7 @@ async def execute_stream(request: ExecuteRequest):
     return StreamingResponse(generate(), media_type="text/plain")
 
 
-# ==================== Kurumsal Çözüm - GPU Latency Prediction ====================
+# ==================== Kurumsal Çözüm - GPU Latency Prediction (Max 100K Concurrency) ====================
 
 @app.get("/gpu-models")
 async def list_gpu_models():

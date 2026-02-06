@@ -109,11 +109,11 @@ class GPUModel(str, Enum):
 
 
 class PredictLatencyRequest(BaseModel):
-    """Request body for /predict-latency endpoint."""
+    """Request body for /predict-latency endpoint. Supports up to 100K concurrent requests."""
     prompt_tokens: int = Field(..., gt=0, le=100000, description="Number of input prompt tokens")
     gpu_model: GPUModel = Field(..., description="GPU model to use for prediction")
     output_tokens: int = Field(default=512, description="Number of output tokens (default: 512)")
-    concurrency: int = Field(default=1, ge=1, le=100, description="Number of concurrent requests")
+    concurrency: int = Field(default=1, ge=1, le=100000, description="Number of concurrent requests")
     
     class Config:
         json_schema_extra = {
